@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Brothers Tech & Supoort — Expert IT Services Maseru{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-scan"></div>
+  <div class="hero-content">
+    <div>
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        Available Now — Maseru &amp; Maputsoe
+      </div>
+      <h1 class="hero-title">
+        Expert IT
+        <span id="typing-text">Solutions</span>
+        You Can Trust
+      </h1>
+      <p class="hero-sub">Five highly skilled IT brothers delivering professional technology solutions — from hardware repair to CCTV security systems. Fast, reliable, affordable.</p>
+      <div class="hero-actions">
+        <a href="{{ url_for('request_service') if current_user else url_for('register') }}" class="btn btn-primary btn-lg animate-glow">⚡ Request Service</a>
+        <a href="{{ url_for('services_page') }}" class="btn btn-outline btn-lg">View Services</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-num" data-counter data-target="{{ stats.jobs_done }}">{{ stats.jobs_done }}</div>
+          <div class="hero-stat-label">Jobs Done</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num" data-counter data-target="{{ stats.clients }}">{{ stats.clients }}</div>
+          <div class="hero-stat-label">Happy Clients</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num" data-counter data-target="{{ stats.experience }}">{{ stats.experience }}</div>
+          <div class="hero-stat-label">Years Experience.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div class="hero-card-header">
+          <span class="dot dot-r"></span>
+          <span class="dot dot-y"></span>
+          <span class="dot dot-g"></span>
+          <span class="hero-card-title">brothers_tech_support_services.exe</span>
+        </div>
+        <div class="hero-card-body">
+          {% for s in services[:6] %}
+          <div class="service-chip" style="animation-delay: {{ loop.index0 * 0.08 }}s">
+            <span class="chip-icon">{{ s.icon }}</span>
+            <span class="chip-text">{{ s.name }}</span>
+            <span class="chip-price">from {{ s.price_from }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES SECTION -->
+<div style="background:var(--bg2); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:80px 40px">
+  <div style="max-width:1200px; margin:0 auto">
+    <div class="reveal">
+      <div class="section-label">What We Do</div>
+      <h2 class="section-title">Professional <em>IT Services</em></h2>
+      <p class="section-sub">From phone screens to full CCTV security systems — we handle it all with precision and speed.</p>
+    </div>
+    <div class="services-grid reveal">
+      {% for s in services %}
+      <a href="{{ url_for('services_page') }}" class="service-card" style="animation-delay:{{ loop.index0*0.06 }}s">
+        <div class="service-icon-wrap">{{ s.icon }}</div>
+        <h3>{{ s.name }}</h3>
+        <p>{{ s.description[:100] }}…</p>
+        <span class="service-price">From {{ s.price_from }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- WHY US -->
+<div class="section" style="max-width:1200px; margin:0 auto">
+  <div class="reveal">
+    <div class="section-label">Why Choose Us</div>
+    <h2 class="section-title">Built on <em>Trust & Skill</em></h2>
+  </div>
+  <div class="grid-4 reveal" style="margin-top:40px">
+    {% for item in [
+      ('⚡','Fast Turnaround','Most repairs completed within 24–48 hours. We respect your time.'),
+      ('🛡️','Warranty Guaranteed','30-day hardware warranty. 14-day software guarantee on all work.'),
+      ('💰','Transparent Pricing','No hidden costs. We give you a quote before we start.'),
+      ('📍','On-Site Available','We come to your home or office across Maseru & Maputsoe.'),
+    ] %}
+    <div class="stat-card reveal" style="text-align:center; padding:28px 20px">
+      <div style="font-size:36px; margin-bottom:14px">{{ item[0] }}</div>
+      <div style="font-family:var(--font-h); font-size:17px; font-weight:700; margin-bottom:8px">{{ item[1] }}</div>
+      <div style="font-size:13px; color:var(--text2); line-height:1.6">{{ item[2] }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+{% if testimonials %}
+<div style="background:var(--bg2); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:80px 40px">
+  <div style="max-width:1200px; margin:0 auto">
+    <div class="reveal" style="margin-bottom:40px">
+      <div class="section-label">Client Reviews</div>
+      <h2 class="section-title">What People <em>Say About Us</em></h2>
+    </div>
+    <div class="testimonials-grid">
+      {% for t in testimonials %}
+      <div class="testimonial-card reveal">
+        <div class="stars">{% for i in range(t.rating) %}★{% endfor %}{% for i in range(5-t.rating) %}☆{% endfor %}</div>
+        <p class="testimonial-text">{{ t.message }}</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">{{ t.first_name[0] }}{{ t.last_name[0] }}</div>
+          <div>
+            <div class="author-name">{{ t.first_name }} {{ t.last_name }}</div>
+            <div class="author-label">Verified Client</div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div style="text-align:center; margin-top:36px">
+      <a href="{{ url_for('testimonials_page') }}" class="btn btn-outline">View All Reviews →</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- FAQ PREVIEW -->
+{% if faqs %}
+<div class="section" style="max-width:800px; margin:0 auto">
+  <div class="reveal" style="text-align:center; margin-bottom:40px">
+    <div class="section-label">Common Questions</div>
+    <h2 class="section-title">Got <em>Questions?</em></h2>
+  </div>
+  {% for f in faqs[:4] %}
+  <div class="faq-item reveal">
+    <div class="faq-question">
+      {{ f.question }}
+      <span class="faq-chevron">▾</span>
+    </div>
+    <div class="faq-answer">{{ f.answer }}</div>
+  </div>
+  {% endfor %}
+  <div style="text-align:center; margin-top:28px">
+    <a href="{{ url_for('faq') }}" class="btn btn-ghost">View All FAQs</a>
+  </div>
+</div>
+{% endif %}
+
+<!-- CTA BANNER -->
+<div style="background:linear-gradient(135deg, rgba(0,212,255,0.08), rgba(136,85,255,0.08)); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:80px 40px; text-align:center">
+  <div style="max-width:600px; margin:0 auto">
+    <h2 class="section-title reveal">Ready to Fix Your <em>Tech Problems?</em></h2>
+    <p style="color:var(--text2); margin-bottom:32px; font-size:16px" class="reveal">Submit a request online and get a response within the hour. No call needed.</p>
+    <div class="hero-actions" style="justify-content:center" class="reveal">
+      <a href="{{ url_for('register') if not current_user else url_for('request_service') }}" class="btn btn-primary btn-lg animate-glow">⚡ Book a Service</a>
+      <a href="{{ url_for('contact') }}" class="btn btn-outline btn-lg">📞 Call Us</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

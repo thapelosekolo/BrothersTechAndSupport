@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard — Brothers Tech & Security{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="dash-layout">
+  <!-- Sidebar -->
+  <aside class="dash-sidebar">
+    <div style="padding:20px 20px 12px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+        <div class="nav-avatar" style="width:40px;height:40px;font-size:16px">
+          {{ current_user['first_name'][0] }}{{ current_user['last_name'][0] }}
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:14px">{{ current_user['first_name'] }} {{ current_user['last_name'] }}</div>
+          <div style="font-size:11px;color:var(--blue);display:flex;align-items:center;gap:6px;">
+            <i class="fa-solid fa-user"></i>
+            Client Account
+          </div>
+        </div>
+      </div>
+    </div>
+    <hr class="divider" style="margin:0">
+    <div class="dash-nav-label">Menu</div>
+    <a href="{{ url_for('client_dashboard') }}" class="dash-nav-link {% if request.endpoint=='client_dashboard' %}active{% endif %}">
+      <span class="dash-nav-icon"><i class="fa-solid fa-house"></i></span> Dashboard
+    </a>
+    <a href="{{ url_for('request_service') }}" class="dash-nav-link {% if request.endpoint=='request_service' %}active{% endif %}">
+      <span class="dash-nav-icon"><i class="fa-solid fa-bolt"></i></span> New Request
+    </a>
+    <div class="dash-nav-label">My Account</div>
+    <a href="{{ url_for('leave_review') }}" class="dash-nav-link">
+      <span class="dash-nav-icon"><i class="fa-solid fa-star"></i></span> Leave Review
+    </a>
+    <a href="{{ url_for('logout') }}" class="dash-nav-link" style="margin-top:auto">
+      <span class="dash-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> Logout
+    </a>
+  </aside>
+
+  <!-- Main -->
+  <div class="dash-main">
+    <div class="dash-header">
+      <div>
+        <div class="dash-title">
+          Welcome back, {{ current_user['first_name'] }}!
+          <i class="fa-solid fa-hand wave-icon"></i>
+        </div>
+        <div style="color:var(--text2);font-size:14px;margin-top:4px">Here's the status of your service requests.</div>
+      </div>
+      <a href="{{ url_for('request_service') }}" class="btn btn-primary btn-new-request">
+        <i class="fa-solid fa-bolt"></i> New Request
+      </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+
+      <div class="stat-card stat-blue">
+        <div class="stat-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+        <div class="stat-label">Total Requests</div>
+        <div class="stat-val" data-counter data-target="{{ stats.total }}">{{ stats.total }}</div>
+      </div>
+
+      <div class="stat-card stat-amber">
+        <div class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+        <div class="stat-label">Pending</div>
+        <div class="stat-val" data-counter data-target="{{ stats.pending }}">{{ stats.pending }}</div>
+      </div>
+
+      <div class="stat-card stat-purple">
+        <div class="stat-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+        <div class="stat-label">In Progress</div>
+        <div class="stat-val" data-counter data-target="{{ stats.progress }}">{{ stats.progress }}</div>
+      </div>
+
+      <div class="stat-card stat-green">
+        <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="stat-label">Completed</div>
+        <div class="stat-val" data-counter data-target="{{ stats.completed }}">{{ stats.completed }}</div>
+      </div>
+
+    </div>
+
+    <!-- Recent Requests -->
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-card-title">My Service Requests</span>
+        <a href="{{ url_for('request_service') }}" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-plus"></i> New
+        </a>
+      </div>
+      {% if requests %}
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th><i class="fa-solid fa-hashtag"></i> Ticket</th>
+            <th><i class="fa-solid fa-screwdriver-wrench"></i> Service</th>
+            <th><i class="fa-solid fa-laptop"></i> Device</th>
+            <th><i class="fa-solid fa-circle-info"></i> Status</th>
+            <th><i class="fa-solid fa-bolt"></i> Urgency</th>
+            <th><i class="fa-solid fa-calendar"></i> Date</th>
+            <th><i class="fa-solid fa-gear"></i> Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in requests %}
+          <tr>
+
+            <td data-label="Ticket">
+              <span style="font-family:var(--font-m);font-size:12px;color:var(--blue);font-weight:600">
+                {{ r.ticket_no }}
+              </span>
+
+              <button class="copy-ticket btn btn-ghost btn-sm"
+                data-ticket="{{ r.ticket_no }}"
+                style="padding:2px 6px;font-size:10px;margin-left:4px">
+                📋
+              </button>
+            </td>
+
+            <td data-label="Service" style="font-weight:500">
+              {{ r.service_name }}
+            </td>
+
+            <td data-label="Device" style="color:var(--text2)">
+              {{ r.device_type or '—' }}
+            </td>
+
+            <td data-label="Status">
+              {% set sc = {'Pending':'pending','In Progress':'progress','Completed':'completed','Cancelled':'cancelled'} %}
+              <span class="badge badge-{{ sc.get(r.status, 'pending') }}">
+                <span class="status-dot" style="background:currentColor"></span>
+                {{ r.status }}
+              </span>
+            </td>
+
+            <td data-label="Urgency">
+              <span style="font-size:12px;
+                color:{% if r.urgency=='Urgent' %}var(--red)
+                {% elif r.urgency=='High' %}var(--amber)
+                {% else %}var(--text2){% endif %}">
+                {{ r.urgency }}
+              </span>
+            </td>
+
+            <td data-label="Date" style="color:var(--text2);font-size:12px">
+              {{ r.created_at[:10] }}
+            </td>
+
+            <td data-label="Actions">
+              <a href="{{ url_for('view_request', req_id=r.id) }}" class="btn btn-ghost btn-sm">
+                View →
+              </a>
+            </td>
+
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div style="text-align:center;padding:60px 20px">
+        <div style="font-size:48px;margin-bottom:16px">🔧</div>
+        <div style="font-family:var(--font-h);font-size:20px;font-weight:700;margin-bottom:8px">No Requests Yet</div>
+        <p style="color:var(--text2);margin-bottom:24px">Submit your first service request and our team will get right on it.</p>
+        <a href="{{ url_for('request_service') }}" class="btn btn-primary">⚡ Request Service Now</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Invoices & Notifications side by side -->
+    <div class="grid-2">
+      <div class="table-card">
+        <div class="table-card-header">
+          <span class="table-card-title">Invoices</span>
+        </div>
+        {% if invoices %}
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th><i class="fa-solid fa-file-invoice"></i> Invoice</th>
+              <th><i class="fa-solid fa-money-bill-wave"></i> Amount</th>
+              <th><i class="fa-solid fa-circle-info"></i> Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inv in invoices %}
+            <tr>
+
+              <td data-label="Description"
+                  style="font-size:13px;color:var(--text2)">
+                {{ inv.description[:30] or 'Service Invoice' }}
+              </td>
+
+              <td data-label="Amount"
+                  style="font-family:var(--font-m);color:var(--amber);font-weight:600">
+                M{{ "%.2f"|format(inv.amount) }}
+              </td>
+
+              <td data-label="Status">
+                {% if inv.paid %}
+                  <span class="badge badge-completed">✓ Paid</span>
+                {% else %}
+                  <span class="badge badge-pending">Unpaid</span>
+                {% endif %}
+              </td>
+
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div style="padding:32px;text-align:center;color:var(--text2);font-size:14px">
+          <div style="font-size:28px;margin-bottom:8px">🧾</div>
+          No invoices yet.
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="table-card">
+        <div class="table-card-header">
+          <span class="table-card-title">Notifications</span>
+        </div>
+        {% if notifications %}
+        <div style="max-height:300px;overflow-y:auto">
+          {% for n in notifications %}
+          <div style="padding:14px 18px;border-bottom:1px solid var(--border);{% if not n.is_read %}background:rgba(0,212,255,0.03){% endif %}">
+            <div style="font-weight:600;font-size:14px">{{ n.title }}</div>
+            <div style="font-size:13px;color:var(--text2);margin-top:4px">{{ n.body }}</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:6px">{{ n.created_at[:16] }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div style="padding:32px;text-align:center;color:var(--text2);font-size:14px">
+          <div style="font-size:28px;margin-bottom:8px">🔔</div>
+          No notifications.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

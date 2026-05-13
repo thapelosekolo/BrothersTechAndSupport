@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Request {{ req.ticket_no }} — Admin{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="dash-layout">
+  <aside class="dash-sidebar">
+    <div style="padding:16px 20px 12px">
+      <div class="nav-avatar" style="width:36px;height:36px;font-size:14px;margin-bottom:8px;background:linear-gradient(135deg,var(--red),#cc0033)">{{ current_user['first_name'][0] }}{{ current_user['last_name'][0] }}</div>
+      <div style="font-weight:600;font-size:13px">{{ current_user['first_name'] }}</div>
+      <div style="font-size:10px;color:var(--red);display:inline-flex;align-items:center;gap:5px">
+        <i class="fa-solid fa-user-shield" style="font-size:10px"></i>
+        Administrator
+      </div>
+    </div>
+  <hr class="divider" style="margin:0">
+
+  <a href="{{ url_for('admin_dashboard') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-chart-line"></i></span> Overview
+  </a>
+
+  <a href="{{ url_for('admin_requests') }}" class="dash-nav-link active">
+    <span class="dash-nav-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span> Requests
+  </a>
+
+  <a href="{{ url_for('admin_users') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-users"></i></span> Users
+  </a>
+
+  <a href="{{ url_for('admin_invoices') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span> Invoices
+  </a>
+
+  <a href="{{ url_for('admin_services') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-gears"></i></span> Services
+  </a>
+
+  <a href="{{ url_for('admin_messages') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-envelope"></i></span> Messages
+  </a>
+
+  <a href="{{ url_for('admin_reviews') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-star"></i></span> Reviews
+  </a>
+
+  <hr class="divider">
+
+  <a href="{{ url_for('logout') }}" class="dash-nav-link logout-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> Logout
+  </a>
+  </aside>
+  <div class="dash-main">
+    <div class="dash-header">
+      <div>
+        <div class="dash-title">Request: {{ req.ticket_no }}</div>
+        <div style="color:var(--text2);font-size:14px;margin-top:2px">{{ req.client_name }} · {{ req.service_name }}</div>
+      </div>
+      <a href="{{ url_for('admin_requests') }}" class="btn btn-ghost">← Back</a>
+    </div>
+
+    <div class="grid-2">
+      <!-- Left column -->
+      <div>
+        <!-- Client + Request Info -->
+        <div class="table-card" style="margin-bottom:18px">
+          <div class="table-card-header"><span class="table-card-title">Request Details</span></div>
+          <div style="padding:18px">
+            {% for label, value in [
+              ('Ticket #', req.ticket_no),
+              ('Client', req.client_name),
+              ('Email', req.client_email),
+              ('Phone', req.client_phone or '—'),
+              ('Service', req.service_name),
+              ('Device', req.device_type or '—'),
+              ('Urgency', req.urgency),
+              ('Assigned To', req.staff_name or 'Unassigned'),
+              ('Submitted', req.created_at[:16]),
+            ] %}
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+              <span style="color:var(--text2);font-size:12px">{{ label }}</span>
+              <span style="font-size:13px;font-weight:500">{{ value }}</span>
+            </div>
+            {% endfor %}
+            <div style="padding-top:10px">
+              {% set sc = {'Pending':'pending','In Progress':'progress','Completed':'completed','Cancelled':'cancelled'} %}
+              <span class="badge badge-{{ sc.get(req.status,'pending') }}">{{ req.status }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Issue Description -->
+        <div class="table-card" style="margin-bottom:18px">
+          <div class="table-card-header"><span class="table-card-title">Issue Description</span></div>
+          <div style="padding:18px;color:var(--text2);font-size:14px;line-height:1.7">{{ req.issue_description }}</div>
+        </div>
+
+        <!-- Assign Technician -->
+        <div class="form-card" style="margin-bottom:18px">
+          <div style="font-family:var(--font-h);font-weight:700;margin-bottom:14px">Assign Technician</div>
+          <form method="post">
+            <input type="hidden" name="action" value="assign">
+            <div class="form-group" style="margin-bottom:12px">
+              <label>Select Staff Member</label>
+              <select name="staff_id" required>
+                {% for s in staff %}
+                <option value="{{ s.id }}" {% if req.assigned_to==s.id %}selected{% endif %}>{{ s.first_name }} {{ s.last_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button class="btn btn-primary btn-sm" type="submit">Assign & Start</button>
+          </form>
+        </div>
+
+        <!-- Update Status -->
+        <div class="form-card" style="margin-bottom:18px">
+          <div style="font-family:var(--font-h);font-weight:700;margin-bottom:14px">Update Status</div>
+          <form method="post" style="display:flex;gap:10px">
+            <input type="hidden" name="action" value="status">
+            <select name="status" style="flex:1">
+              {% for s in ['Pending','In Progress','Completed','Cancelled'] %}
+              <option value="{{ s }}" {% if req.status==s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-ghost btn-sm" type="submit">Update</button>
+          </form>
+        </div>
+
+        <!-- Invoice -->
+        <div class="form-card">
+          <div style="font-family:var(--font-h);font-weight:700;margin-bottom:14px">🧾 Create / Update Invoice</div>
+          {% if invoice %}
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:13px;color:var(--text2)">{{ invoice.description or 'Service Invoice' }}</div>
+              <div style="font-family:var(--font-m);font-size:20px;color:var(--amber);font-weight:700">M{{ "%.2f"|format(invoice.amount) }}</div>
+            </div>
+            {% if invoice.paid %}<span class="badge badge-completed">✓ Paid</span>{% else %}<span class="badge badge-pending">Unpaid</span>{% endif %}
+          </div>
+          {% endif %}
+          <form method="post">
+            <input type="hidden" name="action" value="invoice">
+            <div class="form-grid" style="margin-bottom:12px">
+              <div class="form-group">
+                <label>Amount (M)</label>
+                <input type="number" name="amount" step="0.01" min="0" value="{{ invoice.amount if invoice else '' }}" placeholder="0.00">
+              </div>
+              <div class="form-group">
+                <label>Description</label>
+                <input type="text" name="description" value="{{ invoice.description if invoice else '' }}" placeholder="Service description">
+              </div>
+            </div>
+            <button class="btn btn-amber btn-sm" type="submit">Save Invoice</button>
+          </form>
+          {% if invoice and not invoice.paid %}
+          <form method="post" action="{{ url_for('mark_invoice_paid', iid=invoice.id) }}" style="margin-top:10px">
+            <button class="btn btn-success btn-sm" type="submit">✓ Mark as Paid</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Right column — Notes Timeline -->
+      <div>
+        <div class="table-card">
+          <div class="table-card-header"><span class="table-card-title">Job Notes & Timeline</span></div>
+          <div style="padding:20px">
+            <form method="post" style="margin-bottom:24px">
+              <input type="hidden" name="action" value="add_note">
+              <div class="form-group" style="margin-bottom:10px">
+                <label>Add Note / Update</label>
+                <textarea name="note" placeholder="Log work done, parts ordered, client contacted…" style="min-height:80px"></textarea>
+              </div>
+              <button class="btn btn-primary btn-sm" type="submit">+ Add Note</button>
+            </form>
+            <hr class="divider">
+            {% if notes %}
+            <div class="timeline">
+              {% for n in notes %}
+              <div class="timeline-item">
+                <div class="timeline-dot" style="background:var(--amber)"></div>
+                <div class="timeline-content">
+                  <div style="display:flex;justify-content:space-between">
+                    <div class="timeline-author" style="color:var(--amber)">{{ n.author }}</div>
+                    <div class="timeline-time">{{ n.created_at[:16] }}</div>
+                  </div>
+                  <div class="timeline-note">{{ n.note }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align:center;color:var(--text2);padding:40px;font-size:14px">No notes yet.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

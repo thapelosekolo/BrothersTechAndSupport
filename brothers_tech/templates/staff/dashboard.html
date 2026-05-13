@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard — Brothers Tech & Security{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="dash-layout">
+  <aside class="dash-sidebar">
+    <div style="padding:20px 20px 12px">
+      <div class="nav-avatar" style="width:40px;height:40px;font-size:16px;margin-bottom:8px;background:linear-gradient(135deg,var(--amber),var(--amber2))">
+        {{ current_user['first_name'][0] }}{{ current_user['last_name'][0] }}
+      </div>
+      <div style="font-weight:600;font-size:14px">{{ current_user['first_name'] }} {{ current_user['last_name'] }}</div>
+      <div style="
+        font-size:11px;
+        color:var(--amber);
+        display:flex;
+        align-items:center;
+        gap:6px;
+      ">
+        <i class="fa-solid fa-user-gear"></i>
+        <span>Staff / Technician</span>
+      </div>
+    </div>
+    <hr class="divider" style="margin:0">
+    <div class="dash-nav-label">Navigation</div>
+    <a href="{{ url_for('staff_dashboard') }}"
+      class="dash-nav-link {% if request.endpoint=='staff_dashboard' %}active{% endif %}">
+      <span class="dash-nav-icon">
+        <i class="fa-solid fa-briefcase"></i>
+      </span>
+      My Jobs
+    </a>
+
+    {% if current_user['role'] == 'admin' %}
+    <a href="{{ url_for('admin_dashboard') }}"
+      class="dash-nav-link {% if request.endpoint=='admin_dashboard' %}active{% endif %}">
+      <span class="dash-nav-icon">
+        <i class="fa-solid fa-shield-halved"></i>
+      </span>
+      Admin Dashboard
+    </a>
+    {% endif %}
+    <a href="{{ url_for('logout') }}" class="dash-nav-link">
+      <span class="dash-nav-icon">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </span>
+      Logout
+    </a>
+  </aside>
+
+  <div class="dash-main">
+    <div class="dash-header">
+      <div>
+              <div class="dash-title" style="display:flex;align-items:center;gap:10px">
+        <i class="fa-solid fa-briefcase"></i>
+        <span>My Assigned Jobs</span>
+      </div>
+        <div style="color:var(--text2);font-size:14px;margin-top:8px">Jobs assigned to you by the admin.</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card stat-blue" data-icon="📋"><div class="stat-label">Total Jobs</div><div class="stat-val">{{ stats.total }}</div></div>
+      <div class="stat-card stat-amber" data-icon="⏳"><div class="stat-label">Pending</div><div class="stat-val">{{ stats.pending }}</div></div>
+      <div class="stat-card stat-purple" data-icon="🔧"><div class="stat-label">In Progress</div><div class="stat-val">{{ stats.progress }}</div></div>
+      <div class="stat-card stat-green" data-icon="✅"><div class="stat-label">Completed</div><div class="stat-val">{{ stats.completed }}</div></div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header"><span class="table-card-title">Active Jobs</span></div>
+      {% if jobs %}
+      {% for job in jobs %}
+      <a href="{{ url_for('staff_job', req_id=job.id) }}" class="ticket-card" style="border-radius:0;border-left:none;border-right:none;border-top:none">
+        <div class="ticket-icon">🔧</div>
+        <div style="flex:1">
+          <div class="ticket-no">{{ job.ticket_no }}</div>
+          <div class="ticket-title">{{ job.service_name }}</div>
+          <div class="ticket-meta">Client: {{ job.client_name }} · {{ job.created_at[:10] }} · {{ job.device_type or 'No device specified' }}</div>
+        </div>
+        <div class="ticket-actions">
+          {% set sc = {'Pending':'pending','In Progress':'progress','Completed':'completed'} %}
+          <span class="badge badge-{{ sc.get(job.status,'pending') }}">{{ job.status }}</span>
+        </div>
+      </a>
+      {% endfor %}
+      {% else %}
+      <div style="text-align:center;padding:60px;color:var(--text2)">
+        <div style="font-size:40px;margin-bottom:12px">🎉</div>
+        <p>No jobs assigned yet. The admin will assign work to you shortly.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

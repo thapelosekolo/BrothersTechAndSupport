@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Request a Service — Brothers Tech & Security{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="dash-layout">
+  <aside class="dash-sidebar">
+    <div style="padding:20px 20px 12px">
+      <div class="nav-avatar" style="width:40px;height:40px;font-size:16px;margin-bottom:8px">
+        {{ current_user['first_name'][0] }}{{ current_user['last_name'][0] }}
+      </div>
+      <div style="font-weight:600;font-size:14px">{{ current_user['first_name'] }} {{ current_user['last_name'] }}</div>
+      <div style="font-size:11px;color:var(--blue);display:flex;align-items:center;gap:6px;">
+        <i class="fa-solid fa-user-circle"></i>
+        Client Account
+      </div>
+    </div>
+    <hr class="divider" style="margin:0">
+
+    <div class="dash-nav-label">Menu</div>
+
+    <a href="{{ url_for('client_dashboard') }}" class="dash-nav-link">
+      <span class="dash-nav-icon"><i class="fa-solid fa-house"></i></span> Dashboard
+    </a>
+
+    <a href="{{ url_for('request_service') }}" class="dash-nav-link active">
+      <span class="dash-nav-icon"><i class="fa-solid fa-bolt"></i></span> New Request
+    </a>
+
+    <div class="dash-nav-label">My Account</div>
+
+    <a href="{{ url_for('leave_review') }}" class="dash-nav-link">
+      <span class="dash-nav-icon"><i class="fa-solid fa-star"></i></span> Leave Review
+    </a>
+
+    <a href="{{ url_for('logout') }}" class="dash-nav-link">
+      <span class="dash-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> Logout
+    </a>
+  </aside>
+
+  <div class="dash-main">
+    <div class="dash-header">
+      <div>
+        <div class="dash-title">
+          <i class="fa-solid fa-bolt"></i> Request a Service
+        </div>
+        <div style="color:var(--text2);font-size:14px;margin-top:4px">Describe your issue and our team will respond promptly.</div>
+      </div>
+      <a href="{{ url_for('client_dashboard') }}" class="btn btn-ghost">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </a>
+    </div>
+
+    <div style="max-width:640px">
+
+      <form method="post" class="form-card">
+
+        <div class="form-card-header">
+          <div class="form-card-title">
+            <i class="fa-solid fa-bolt"></i> New Service Request
+          </div>
+          <p style="color:var(--text2);font-size:13px;margin-top:4px">
+            You'll receive a ticket number and email confirmation immediately.
+          </p>
+        </div>
+
+        <div class="form-group mb-4">
+          <label><i class="fa-solid fa-screwdriver-wrench"></i> Service Type *</label>
+          <select name="service_id" required>
+            <option value="">— Choose a service —</option>
+            {% for s in services %}
+            <option value="{{ s.id }}">{{ s.icon }} {{ s.name }} (from {{ s.price_from }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group mb-4">
+          <label><i class="fa-solid fa-laptop"></i> Device / Equipment</label>
+          <input type="text" name="device_type" placeholder="e.g. Dell Laptop, iPhone 12, Samsung TV">
+          <div class="form-hint">
+            Brand and model helps us prepare the right tools.
+          </div>
+        </div>
+
+        <div class="form-group mb-4">
+          <label><i class="fa-solid fa-triangle-exclamation"></i> Urgency Level</label>
+          <select name="urgency">
+            <option value="Normal">Normal — Within 48 hours</option>
+            <option value="High">High — Within 24 hours</option>
+            <option value="Urgent">Urgent — Same day (premium)</option>
+          </select>
+        </div>
+
+        <div class="form-group mb-6">
+          <label><i class="fa-solid fa-circle-info"></i> Issue Description *</label>
+          <textarea name="issue_description" required
+            placeholder="Describe the problem in as much detail as possible. What happened? When did it start? What have you tried?"
+            style="min-height:140px"></textarea>
+
+          <div class="form-hint">
+            More detail = faster resolution. Include any error messages you've seen.
+          </div>
+        </div>
+
+        <div style="background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.2);border-radius:8px;padding:14px;margin-bottom:24px;font-size:13px;color:var(--text2);display:flex;gap:10px;align-items:flex-start;">
+          <i class="fa-solid fa-shield-halved" style="color:var(--blue);margin-top:2px;"></i>
+          <div>
+            Your request will be assigned a unique ticket number. Track progress from your dashboard at any time.
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-block btn-lg" type="submit">
+          <i class="fa-solid fa-paper-plane"></i> Submit Request
+        </button>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

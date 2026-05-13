@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}Users — Admin{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="dash-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="dash-sidebar">
+    <div style="padding:16px 20px 12px">
+      <div class="nav-avatar" style="width:36px;height:36px;font-size:14px;margin-bottom:8px;background:linear-gradient(135deg,var(--red),#cc0033)">
+        {{ current_user['first_name'][0] }}{{ current_user['last_name'][0] }}
+      </div>
+      <div style="font-weight:600;font-size:13px">{{ current_user['first_name'] }}</div>
+      <div style="font-size:10px;color:var(--red);display:flex;align-items:center;gap:6px;">
+        <i class="fa-solid fa-shield-halved"></i> Administrator
+      </div>
+    </div>
+
+    <hr class="divider" style="margin:0">
+
+    <a href="{{ url_for('admin_dashboard') }}" class="dash-nav-link {% if request.endpoint=='admin_dashboard' %}active{% endif %}">
+      <i class="fa-solid fa-chart-pie dash-nav-icon"></i> Overview
+    </a>
+
+    <a href="{{ url_for('admin_requests') }}" class="dash-nav-link {% if 'requests' in request.endpoint %}active{% endif %}">
+      <i class="fa-solid fa-screwdriver-wrench dash-nav-icon"></i> Requests
+    </a>
+
+    <a href="{{ url_for('admin_users') }}" class="dash-nav-link {% if 'users' in request.endpoint %}active{% endif %}">
+      <i class="fa-solid fa-users dash-nav-icon"></i> Users
+    </a>
+
+    <a href="{{ url_for('admin_invoices') }}" class="dash-nav-link {% if 'invoices' in request.endpoint %}active{% endif %}">
+      <i class="fa-solid fa-file-invoice-dollar dash-nav-icon"></i> Invoices
+    </a>
+
+    <a href="{{ url_for('admin_services') }}" class="dash-nav-link {% if 'services' in request.endpoint %}active{% endif %}">
+      <i class="fa-solid fa-gears dash-nav-icon"></i> Services
+    </a>
+
+    <a href="{{ url_for('admin_messages') }}" class="dash-nav-link {% if 'messages' in request.endpoint %}active{% endif %}">
+      <i class="fa-solid fa-envelope dash-nav-icon"></i> Messages
+    </a>
+
+    <a href="{{ url_for('admin_reviews') }}" class="dash-nav-link {% if 'reviews' in request.endpoint %}active{% endif %}">
+      <i class="fa-solid fa-star dash-nav-icon"></i> Reviews
+    </a>
+
+    <hr class="divider">
+
+    <a href="{{ url_for('logout') }}" class="dash-nav-link">
+      <i class="fa-solid fa-right-from-bracket dash-nav-icon"></i> Logout
+    </a>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="dash-main">
+
+    <div class="dash-header">
+      <div class="dash-title">
+        <i class="fa-solid fa-users-gear"></i> Manage Users
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th><i class="fa-solid fa-user"></i> Name</th>
+            <th><i class="fa-solid fa-envelope"></i> Email</th>
+            <th><i class="fa-solid fa-phone"></i> Phone</th>
+            <th><i class="fa-solid fa-user-tag"></i> Role</th>
+            <th><i class="fa-solid fa-toggle-on"></i> Status</th>
+            <th><i class="fa-solid fa-calendar"></i> Joined</th>
+            <th><i class="fa-solid fa-gears"></i> Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for u in users %}
+          <tr>
+
+            <td data-label="Name">
+              <strong>{{ u.first_name }} {{ u.last_name }}</strong>
+            </td>
+
+            <td data-label="Email">
+              {{ u.email }}
+            </td>
+
+            <td data-label="Phone">
+              {{ u.phone or '—' }}
+            </td>
+
+            <td data-label="Role">
+              <span class="badge badge-{{ u.role }}">{{ u.role }}</span>
+            </td>
+
+            <td data-label="Status">
+              {% if u.is_active %}
+                <span class="text-green">Active</span>
+              {% else %}
+                <span class="text-red">Blocked</span>
+              {% endif %}
+            </td>
+
+            <td data-label="Joined">
+              {{ u.created_at[:10] if u.created_at else '—' }}
+            </td>
+
+            <td data-label="Actions">
+              <div class="flex gap-2">
+
+                <!-- EDIT -->
+                <button 
+                  type="button"
+                  class="btn btn-ghost btn-sm edit-user-btn"
+                  data-id="{{ u.id }}"
+                  data-first="{{ u.first_name }}"
+                  data-last="{{ u.last_name }}"
+                  data-email="{{ u.email }}"
+                  data-phone="{{ u.phone }}"
+                  data-role="{{ u.role }}"
+                  data-verified="{{ u.email_verified }}"
+                  data-active="{{ u.is_active }}"
+                >
+                  Edit
+                </button>
+
+                <!-- BLOCK / UNBLOCK -->
+                {% if u.id != current_user['id'] %}
+                <form method="post" action="{{ url_for('toggle_user_status', uid=u.id) }}">
+                  <button class="btn btn-sm {% if u.is_active %}btn-danger{% else %}btn-success{% endif %}">
+                    {% if u.is_active %}Block{% else %}Activate{% endif %}
+                  </button>
+                </form>
+                {% endif %}
+
+                <!-- DELETE -->
+                {% if u.id != current_user['id'] %}
+                <form method="post" action="{{ url_for('delete_user', uid=u.id) }}">
+                  <button class="btn btn-danger btn-sm confirm-delete">Del</button>
+                </form>
+                {% endif %}
+
+              </div>
+            </td>
+
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div id="editUserModal" class="modal">
+  <div class="modal-content form-card">
+
+    <div class="form-card-header">
+      <div class="form-card-title">Edit User</div>
+    </div>
+
+    <form id="editUserForm" method="post">
+
+      <input type="hidden" name="id" id="edit-id">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" name="first_name" id="edit-first" required>
+        </div>
+
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" name="last_name" id="edit-last" required>
+        </div>
+
+        <div class="form-group col-span-2">
+          <label>Email</label>
+          <input type="email" name="email" id="edit-email" required>
+        </div>
+
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="text" name="phone" id="edit-phone">
+        </div>
+
+        <div class="form-group">
+          <label>Role</label>
+          <select name="role" id="edit-role">
+            <option value="client">Client</option>
+            <option value="staff">Staff</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Email Verified</label>
+          <select name="email_verified" id="edit-verified">
+            <option value="1">Yes</option>
+            <option value="0">No</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Status</label>
+          <select name="is_active" id="edit-active">
+            <option value="1">Active</option>
+            <option value="0">Blocked</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="flex gap-3 mt-4" style="justify-content:flex-end">
+        <button type="button" class="btn btn-ghost" id="closeModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+
+{% endblock %}

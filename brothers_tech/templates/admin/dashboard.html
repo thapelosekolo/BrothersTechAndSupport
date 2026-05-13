@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Brothers Tech & Security{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="dash-layout">
+  <aside class="dash-sidebar">
+    <div style="padding:20px 20px 12px">
+      <div class="nav-avatar" style="width:40px;height:40px;font-size:16px;margin-bottom:8px;background:linear-gradient(135deg,var(--red),#cc0033)">
+        {{ current_user['first_name'][0] }}{{ current_user['last_name'][0] }}
+      </div>
+      <div style="font-weight:600;font-size:14px">
+        {{ current_user['first_name'] }} {{ current_user['last_name'] }}
+      </div>
+
+      <div style="font-size:11px;display:flex;align-items:center;gap:6px;
+                  color:var(--red);
+                  background:rgba(255,51,85,0.1);
+                  border:1px solid rgba(255,51,85,0.25);
+                  padding:2px 8px;
+                  border-radius:20px;
+                  width:fit-content;
+                  margin-top:4px;">
+        <i class="fa-solid fa-shield-halved"></i> Administrator
+      </div>
+    </div>
+
+    <hr class="divider" style="margin:0">
+
+    <div class="dash-nav-label">Dashboard</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="dash-nav-link {% if request.endpoint=='admin_dashboard' %}active{% endif %}">
+      <span class="dash-nav-icon"><i class="fa-solid fa-chart-line"></i></span> Overview
+    </a>
+
+    <div class="dash-nav-label">Manage</div>
+    <a href="{{ url_for('admin_requests') }}" class="dash-nav-link {% if 'requests' in request.endpoint %}active{% endif %}">
+      <span class="dash-nav-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span> Service Requests
+    </a>
+
+    <a href="{{ url_for('admin_users') }}" class="dash-nav-link {% if 'users' in request.endpoint %}active{% endif %}">
+      <span class="dash-nav-icon"><i class="fa-solid fa-users"></i></span> Users
+    </a>
+
+    <a href="{{ url_for('admin_invoices') }}" class="dash-nav-link {% if 'invoices' in request.endpoint %}active{% endif %}">
+      <span class="dash-nav-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span> Invoices
+    </a>
+
+    <a href="{{ url_for('admin_services') }}" class="dash-nav-link {% if 'services' in request.endpoint %}active{% endif %}">
+      <span class="dash-nav-icon"><i class="fa-solid fa-gear"></i></span> Services
+    </a>
+
+    <div class="dash-nav-label">Communication</div>
+    <a href="{{ url_for('admin_messages') }}" class="dash-nav-link {% if 'messages' in request.endpoint %}active{% endif %}">
+      <span class="dash-nav-icon"><i class="fa-solid fa-envelope"></i></span> Messages
+      {% if stats.messages %}
+        <span class="notif-badge" style="position:static;margin-left:4px">{{ stats.messages }}</span>
+      {% endif %}
+    </a>
+
+    <a href="{{ url_for('admin_reviews') }}" class="dash-nav-link {% if 'reviews' in request.endpoint %}active{% endif %}">
+      <span class="dash-nav-icon"><i class="fa-solid fa-star"></i></span> Reviews
+      {% if stats.reviews %}
+        <span class="notif-badge" style="position:static;margin-left:4px">{{ stats.reviews }}</span>
+      {% endif %}
+    </a>
+
+    <hr class="divider">
+
+    <a href="{{ url_for('staff_dashboard') }}" class="dash-nav-link">
+      <span class="dash-nav-icon"><i class="fa-solid fa-user-gear"></i></span> Staff View
+    </a>
+
+    <a href="{{ url_for('logout') }}" class="dash-nav-link">
+      <span class="dash-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> Logout
+    </a>
+  </aside>
+
+  <div class="dash-main">
+    <div class="dash-header">
+      
+      <div>
+        <div class="dash-title" style="display:flex;align-items:center;gap:8px">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Admin Dashboard</span>
+        </div>
+        <div style="color:var(--text2);font-size:14px;margin-top:4px">Brothers Tech & Security — Control Centre</div>
+      </div>
+      <a href="{{ url_for('admin_requests') }}" class="btn btn-primary">View All Requests</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row stats-4">
+
+      <div class="stat-card stat-blue">
+        <div class="stat-label">
+          <i class="fa-solid fa-users"></i> Total Clients
+        </div>
+        <div class="stat-val" data-counter data-target="{{ stats.total_users }}">
+          {{ stats.total_users }}
+        </div>
+      </div>
+
+      <div class="stat-card stat-amber">
+        <div class="stat-label">
+          <i class="fa-solid fa-list-check"></i> Total Requests
+        </div>
+        <div class="stat-val" data-counter data-target="{{ stats.total_requests }}">
+          {{ stats.total_requests }}
+        </div>
+      </div>
+
+      <div class="stat-card stat-purple">
+        <div class="stat-label">
+          <i class="fa-solid fa-gears"></i> In Progress
+        </div>
+        <div class="stat-val" data-counter data-target="{{ stats.in_progress }}">
+          {{ stats.in_progress }}
+        </div>
+      </div>
+
+      <div class="stat-card stat-green">
+        <div class="stat-label">
+          <i class="fa-solid fa-circle-check"></i> Completed
+        </div>
+        <div class="stat-val" data-counter data-target="{{ stats.completed }}">
+          {{ stats.completed }}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Second row stats -->
+    <div class="stats-row stats-3">
+
+      <div class="stat-card">
+        <div class="stat-label">
+          <i class="fa-solid fa-hourglass-half"></i> Pending
+        </div>
+        <div class="stat-val" style="color:var(--amber)">
+          {{ stats.pending }}
+        </div>
+        <div class="stat-sub">Awaiting assignment</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">
+          <i class="fa-solid fa-coins"></i> Revenue (Paid)
+        </div>
+        <div class="stat-val" style="color:var(--green)">
+          M{{ "%.0f"|format(stats.revenue) }}
+        </div>
+        <div class="stat-sub">Collected invoices</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">
+          <i class="fa-solid fa-envelope"></i> Unread Messages
+        </div>
+        <div class="stat-val" style="color:var(--red)">
+          {{ stats.messages }}
+        </div>
+        <a href="{{ url_for('admin_messages') }}"
+          style="font-size:12px;color:var(--blue);text-decoration:none">
+          View →
+        </a>
+      </div>
+
+    </div>
+
+    <div class="grid-2">
+      <!-- Recent Requests -->
+      <div class="table-card">
+        <div class="table-card-header">
+          <span class="table-card-title">Recent Requests</span>
+          <a href="{{ url_for('admin_requests') }}" class="btn btn-ghost btn-sm">View All →</a>
+        </div>
+        <table class="data-table requests-table">
+          <thead>
+            <tr>
+              <th><i class="fa-solid fa-hashtag"></i> Ticket</th>
+              <th><i class="fa-solid fa-user"></i> Client</th>
+              <th><i class="fa-solid fa-screwdriver-wrench"></i> Service</th>
+              <th><i class="fa-solid fa-circle-check"></i> Status</th>
+              <th><i class="fa-solid fa-gears"></i> Actions</th>
+            </tr>
+          </thead>
+            <tbody>
+              {% for r in recent_requests %}
+              <tr>
+
+                <td data-label="Ticket">
+                  <span style="font-family:var(--font-m);font-size:11px;color:var(--blue)">
+                    {{ r.ticket_no }}
+                  </span>
+                </td>
+
+                <td data-label="Client" style="font-weight:500;font-size:13px">
+                  {{ r.client_name }}
+                </td>
+
+                <td data-label="Service" style="color:var(--text2);font-size:12px">
+                  {{ r.service_name }}
+                </td>
+
+                <td data-label="Status">
+                  {% set sc = {'Pending':'pending','In Progress':'progress','Completed':'completed','Cancelled':'cancelled'} %}
+                  <span class="badge badge-{{ sc.get(r.status,'pending') }}" style="font-size:10px">
+                    {{ r.status }}
+                  </span>
+                </td>
+
+                <td data-label="Actions">
+                  <a href="{{ url_for('admin_request_detail', req_id=r.id) }}"
+                    class="btn btn-ghost btn-sm"
+                    style="padding:3px 8px">
+                    →
+                  </a>
+                </td>
+
+              </tr>
+              {% endfor %}
+            </tbody>
+        </table>
+      </div>
+
+      <!-- Service breakdown -->
+      <div class="table-card">
+        <div class="table-card-header"><span class="table-card-title">Requests by Service</span></div>
+        <div style="padding:20px">
+          {% set max_cnt = service_stats|map(attribute='cnt')|max if service_stats else 1 %}
+          {% for s in service_stats %}
+          {% if s.cnt > 0 %}
+          <div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px">
+              <span>{{ s.name }}</span>
+              <span style="font-family:var(--font-m);color:var(--blue);font-weight:600">{{ s.cnt }}</span>
+            </div>
+            <div style="height:6px;background:var(--bg3);border-radius:3px;overflow:hidden">
+              <div style="height:100%;width:{{ (s.cnt/max_cnt*100)|int }}%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:3px;transition:width 1s"></div>
+            </div>
+          </div>
+          {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Staff Overview -->
+    <div class="table-card">
+      <div class="table-card-header"><span class="table-card-title">Staff Members</span></div>
+      <table class="data-table staff-table">
+        <thead>
+          <tr>
+            <th><i class="fa-solid fa-user"></i> Name</th>
+            <th><i class="fa-solid fa-user-tag"></i> Role</th>
+            <th><i class="fa-solid fa-envelope"></i> Email</th>
+            <th><i class="fa-solid fa-calendar"></i> Joined</th>
+          </tr>
+        </thead>
+          <tbody>
+            {% for s in staff %}
+            <tr>
+
+              <td data-label="Name" style="font-weight:600">
+                {{ s.first_name }} {{ s.last_name }}
+              </td>
+
+              <td data-label="Role">
+                <span class="badge badge-{{ s.role }}">
+                  {{ s.role|capitalize }}
+                </span>
+              </td>
+
+              <td data-label="Email" style="color:var(--text2);font-size:13px">
+                {{ s.email }}
+              </td>
+
+              <td data-label="Joined" style="color:var(--text2);font-size:12px">
+                {{ s.created_at[:10] if s.created_at else '—' }}
+              </td>
+
+            </tr>
+            {% endfor %}
+          </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

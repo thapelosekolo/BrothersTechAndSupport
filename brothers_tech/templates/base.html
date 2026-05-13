@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{{ company_name }}{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:ital,wght@0,300;0,400;0,600;0,800;1,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+<link rel="shortcut icon" href="{{ url_for('static', filename='logo.png') }}">
+<link rel="icon" href="{{ url_for('static', filename='logo.png') }}">
+{% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- Flash messages -->
+<div class="flash-container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a class="nav-brand" href="{{ url_for('index') }}">
+    <div class="nav-logo">🔧</div>
+    <div class="nav-brand-text">
+      <div class="nav-title">Brothers Tech</div>
+      <div class="nav-sub">&amp; Support</div>
+    </div>
+  </a>
+
+  <div class="nav-links">
+    <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint=='index' %}active{% endif %}">Home</a>
+    <a href="{{ url_for('services_page') }}" class="nav-link {% if request.endpoint=='services_page' %}active{% endif %}">Services</a>
+    <a href="{{ url_for('about') }}" class="nav-link {% if request.endpoint=='about' %}active{% endif %}">About</a>
+    <a href="{{ url_for('faq') }}" class="nav-link {% if request.endpoint=='faq' %}active{% endif %}">FAQ</a>
+    <a href="{{ url_for('testimonials_page') }}" class="nav-link {% if request.endpoint=='testimonials_page' %}active{% endif %}">Reviews</a>
+    <a href="{{ url_for('contact') }}" class="nav-link {% if request.endpoint=='contact' %}active{% endif %}">Contact</a>
+  </div>
+
+  <div class="nav-actions">
+    {% if current_user %}
+      <a href="{{ url_for('client_dashboard' if current_user['role']=='client' else ('admin_dashboard' if current_user['role']=='admin' else 'staff_dashboard')) }}"
+        class="nav-notif"
+        title="Notifications">
+        
+        <i class="fa-solid fa-bell"></i>
+
+        {% if notif_count %}
+          <span class="notif-badge">{{ notif_count }}</span>
+        {% endif %}
+      </a>
+<a href="{{ url_for('client_dashboard' if current_user['role']=='client' else ('admin_dashboard' if current_user['role']=='admin' else 'staff_dashboard')) }}"
+   class="nav-user">
+
+  <div class="nav-avatar">
+    {{ current_user['first_name'][0] }}{{ current_user['last_name'][0] }}
+  </div>
+
+  <span class="nav-user-name">
+    {{ current_user['first_name'] }}
+  </span>
+
+</a>
+      <a href="/logout" class="btn btn-danger btn-logout">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span class="logout-text">Logout</span>
+      </a>
+    {% else %}
+      <a href="{{ url_for('login') }}" class="btn btn-ghost btn-sm">Login</a>
+      <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register</a>
+    {% endif %}
+  </div>
+  <button class="nav-toggle">
+    <i class="fa-solid fa-bars"></i>
+  </button>
+</nav>
+
+<div class="page-wrapper">
+  {% block content %}{% endblock %}
+</div>
+
+<!-- FOOTER -->
+{% block footer %}
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="nav-brand" style="margin-bottom:0">
+        <div class="nav-logo">🔧</div>
+        <div class="nav-brand-text">
+          <div class="nav-title">Brothers Tech & Support</div>
+          <div class="nav-sub">Maseru,Maputsoe, Lesotho</div>
+        </div>
+      </div>
+      <p>Five IT brothers delivering expert technology solutions across Maseru,Maputsoe and beyond. Your tech problems, solved.</p>
+      <p>
+        <span>YOUR SATISFACTION,OUR TOP PRIORITY</span>
+      </p>
+    </div>
+    <div>
+      <div class="footer-title">Services</div>
+      <ul class="footer-links">
+        <li>
+          <a href="{{ url_for('services_page') }}">
+            <i class="fa-solid fa-laptop"></i> PC & Laptop Repair
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('services_page') }}">
+            <i class="fa-solid fa-mobile-screen"></i> Phone Repair
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('services_page') }}">
+            <i class="fa-solid fa-video"></i> CCTV Installation
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('services_page') }}">
+            <i class="fa-solid fa-shield-virus"></i> Virus Removal
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('services_page') }}">
+            <i class="fa-solid fa-database"></i> Data Recovery
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-title">Company</div>
+      <ul class="footer-links">
+        <li>
+          <a href="{{ url_for('about') }}">
+            <i class="fa-solid fa-circle-info"></i> About Us
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('faq') }}">
+            <i class="fa-solid fa-circle-question"></i> FAQ
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('testimonials_page') }}">
+            <i class="fa-solid fa-star"></i> Reviews
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('contact') }}">
+            <i class="fa-solid fa-envelope"></i> Contact
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-title">Account</div>
+      <ul class="footer-links">
+        {% if current_user %}
+        <li>
+          <a href="{{ url_for('client_dashboard' if current_user['role']=='client' else 'admin_dashboard') }}">
+            <i class="fa-solid fa-gauge"></i> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('request_service') if current_user['role']=='client' else '#' }}">
+            <i class="fa-solid fa-screwdriver-wrench"></i> Request Service
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('logout') }}">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </a>
+        </li>
+        {% else %}
+        <li>
+          <a href="{{ url_for('login') }}">
+            <i class="fa-solid fa-right-to-bracket"></i> Login
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('register') }}">
+            <i class="fa-solid fa-user-plus"></i> Register
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('request_service') }}">
+            <i class="fa-solid fa-screwdriver-wrench"></i> Request Service
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+    <div>
+      <div class="footer-title">Social Links</div>
+      <ul class="footer-links">
+        <li>
+          <a href="#" target="_blank">
+            <i class="fa-brands fa-facebook"></i> Facebook
+          </a>
+        </li>
+        <li>
+          <a href="https://whatsapp.com/channel/0029VbCTc9EK0IBZkpWUcK1K" target="_blank">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+          </a>
+        </li>
+        <li>
+          <a href="#" target="_blank">
+            <i class="fa-brands fa-instagram"></i> Instagram
+          </a>
+        </li>
+        <li>
+          <a href="#" target="_blank">
+            <i class="fa-brands fa-tiktok"></i> TikTok
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 {{ company_name }}. All rights reserved.</span>
+    <span>
+      <i class="fa-solid fa-phone"></i>
+        <a href="tel:{{ company_phone }}">{{ company_phone }}</a>
+      &nbsp;·&nbsp;
+      <i class="fa-solid fa-envelope"></i>
+      <a href="{{ url_for('contact') }}">{{ company_email }}</a>
+    </span>
+  </div>
+</footer>
+{% endblock %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

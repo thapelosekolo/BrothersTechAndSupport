@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+{% block title %}Services — Admin{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="dash-layout">
+  <aside class="dash-sidebar">
+    <div style="padding:16px 20px 12px">
+      <div class="nav-avatar" style="width:36px;height:36px;font-size:14px;margin-bottom:8px;background:linear-gradient(135deg,var(--red),#cc0033)">{{ current_user['first_name'][0] }}{{ current_user['last_name'][0] }}</div>
+      <div style="font-weight:600;font-size:13px">{{ current_user['first_name'] }}</div>
+      <div style="font-size:10px;color:var(--red);display:inline-flex;align-items:center;gap:5px">
+        <i class="fa-solid fa-user-shield dash-admin-icon"></i>
+        Administrator
+      </div>
+    </div>
+  <hr class="divider" style="margin:0">
+
+  <a href="{{ url_for('admin_dashboard') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-chart-line"></i></span> Overview
+  </a>
+
+  <a href="{{ url_for('admin_requests') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span> Requests
+  </a>
+
+  <a href="{{ url_for('admin_users') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-users"></i></span> Users
+  </a>
+
+  <a href="{{ url_for('admin_invoices') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span> Invoices
+  </a>
+
+  <a href="{{ url_for('admin_services') }}" class="dash-nav-link active">
+    <span class="dash-nav-icon"><i class="fa-solid fa-gears"></i></span> Services
+  </a>
+
+  <a href="{{ url_for('admin_messages') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-envelope"></i></span> Messages
+  </a>
+
+  <a href="{{ url_for('admin_reviews') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-star"></i></span> Reviews
+  </a>
+
+  <hr class="divider">
+
+  <a href="{{ url_for('logout') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> Logout
+  </a>
+  </aside>
+
+  <div class="dash-main">
+      <div class="dash-header">
+        <div class="dash-title" style="display:flex;align-items:center;gap:8px">
+    <i class="fa-solid fa-gears"></i>
+    <span>Manage Services</span>
+  </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Add Service -->
+      <div class="form-card" style="margin-bottom:24px">
+        <div style="font-family:var(--font-h);font-weight:700;font-size:16px;margin-bottom:16px;display:flex;align-items:center;gap:8px">
+          <i class="fa-solid fa-plus"></i>
+          <span>Add New Service</span>
+        </div>
+        <form method="post">
+          <input type="hidden" name="action" value="add">
+
+          <!-- Service Name -->
+          <div class="form-group">
+            <label>
+              <i class="fa-solid fa-tag"></i> Service Name *
+            </label>
+            <input type="text" name="name" required placeholder="e.g. Smart TV Repair">
+          </div>
+
+          <!-- Icon + Price -->
+          <div class="form-grid">
+
+            <!-- Icon -->
+            <div class="form-group">
+              <label>
+                <i class="fa-solid fa-icons"></i> Service Icon
+              </label>
+
+              <div class="icon-wrapper">
+                <input type="text" name="icon" placeholder="fa-tv / fa-camera / fa-wrench" maxlength="30">
+              </div>
+            </div>
+
+            <!-- Price -->
+            <div class="form-group">
+              <label>
+                <i class="fa-solid fa-money-bill"></i> Starting Price
+              </label>
+              <input type="text" name="price_from" placeholder="M150">
+            </div>
+
+          </div>
+
+          <!-- Description -->
+          <div class="form-group">
+            <label>
+              <i class="fa-solid fa-align-left"></i> Description
+            </label>
+            <textarea name="description" placeholder="Describe what's included…" style="min-height:90px"></textarea>
+          </div>
+
+          <!-- Submit -->
+          <button class="btn btn-primary" type="submit">
+            <i class="fa-solid fa-plus"></i> Add Service
+          </button>
+
+        </form>
+      </div>
+
+      
+
+      <!-- Services list -->
+      <div>
+        <div class="table-card">
+          <div class="table-card-header"> 
+            <span class="table-card-title">
+              <i class="fa-solid fa-list-check"></i> Current Services
+            </span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><i class="fa-solid fa-icons"></i> Icon</th>
+                <th><i class="fa-solid fa-tag"></i> Name</th>
+                <th><i class="fa-solid fa-sack-dollar"></i> Price</th>
+                <th><i class="fa-solid fa-toggle-on"></i> Status</th>
+                <th><i class="fa-solid fa-gears"></i> Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in services %}
+              <tr>
+
+                <td data-label="Icon" style="font-size:22px">
+                  {{ s.icon }}
+                </td>
+
+                <td data-label="Service Name" style="font-weight:600">
+                  {{ s.name }}
+                </td>
+
+                <td data-label="Price From" style="color:var(--amber);font-family:var(--font-m);font-size:12px">
+                  {{ s.price_from }}
+                </td>
+
+                <td data-label="Status">
+                  {% if s.active %}
+                    <span class="badge badge-completed" style="font-size:10px">Active</span>
+                  {% else %}
+                    <span class="badge badge-cancelled" style="font-size:10px">Hidden</span>
+                  {% endif %}
+                </td>
+
+                <td data-label="Actions">
+                  <div class="service-actions">
+
+                    <!-- EDIT BUTTON -->
+                    <button
+                      type="button"
+                      class="btn btn-edit btn-sm"
+                      onclick="openEditModal(
+                        '{{ s.id }}',
+                        '{{ s.name|escape }}',
+                        '{{ s.icon|escape }}',
+                        '{{ s.price_from|escape }}',
+                        `{{ s.description|escape }}`
+                      )"
+                    >
+                      <i class="fa-solid fa-pen"></i>
+                      Edit
+                    </button>
+
+                    <!-- TOGGLE -->
+                    <form method="post">
+                      <input type="hidden" name="action" value="toggle">
+                      <input type="hidden" name="service_id" value="{{ s.id }}">
+
+                      <button class="btn btn-ghost btn-sm" type="submit">
+                        {% if s.active %}
+                          <i class="fa-solid fa-eye-slash"></i>
+                          Hide
+                        {% else %}
+                          <i class="fa-solid fa-eye"></i>
+                          Show
+                        {% endif %}
+                      </button>
+                    </form>
+
+                    <!-- DELETE -->
+                    <form method="post">
+                      <input type="hidden" name="action" value="delete">
+                      <input type="hidden" name="service_id" value="{{ s.id }}">
+
+                      <button
+                        class="btn btn-danger btn-sm confirm-delete"
+                        type="submit"
+                        onclick="return confirm('Delete this service permanently?')"
+                      >
+                        <i class="fa-solid fa-trash"></i>
+                        Delete
+                      </button>
+                    </form>
+
+                  </div>
+                </td>
+
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ═══════════════════════════════════
+     EDIT SERVICE MODAL
+═══════════════════════════════════ -->
+
+<div class="modal" id="editServiceModal">
+
+  <div class="modal-content service-modal">
+
+    <div class="modal-header">
+      <div class="modal-title">
+        <i class="fa-solid fa-pen-to-square"></i>
+        Edit Service
+      </div>
+
+      <button
+        class="modal-close"
+        onclick="closeEditModal()"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <form method="post">
+
+      <input type="hidden" name="action" value="edit">
+      <input type="hidden" name="service_id" id="edit_service_id">
+
+      <!-- NAME -->
+      <div class="form-group">
+        <label>Service Name</label>
+        <input
+          type="text"
+          name="name"
+          id="edit_name"
+          required
+        >
+      </div>
+
+      <!-- GRID -->
+      <div class="form-grid">
+
+        <!-- ICON -->
+        <div class="form-group">
+          <label>Icon</label>
+          <input
+            type="text"
+            name="icon"
+            id="edit_icon"
+          >
+        </div>
+
+        <!-- PRICE -->
+        <div class="form-group">
+          <label>Price</label>
+          <input
+            type="text"
+            name="price_from"
+            id="edit_price"
+          >
+        </div>
+
+      </div>
+
+      <!-- DESCRIPTION -->
+      <div class="form-group">
+        <label>Description</label>
+
+        <textarea
+          name="description"
+          id="edit_description"
+          style="min-height:120px"
+        ></textarea>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="btn btn-ghost"
+          onclick="closeEditModal()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+        >
+          <i class="fa-solid fa-floppy-disk"></i>
+          Save Changes
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+</div>
+{% endblock %}

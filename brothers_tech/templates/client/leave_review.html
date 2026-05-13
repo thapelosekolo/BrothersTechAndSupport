@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Leave a Review — Brothers Tech & Security{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="auth-page" style="padding:100px 20px 60px">
+  <div class="auth-card" style="max-width:500px">
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:48px;margin-bottom:12px">⭐</div>
+      <h1 class="auth-title">Leave a Review</h1>
+      <p class="auth-sub">Share your experience with Brothers Tech & Security. Your feedback helps us improve.</p>
+    </div>
+    <form method="post">
+      <div class="form-group mb-4">
+        <label>Your Rating *</label>
+        <div style="display:flex;gap:12px;margin-top:6px">
+          {% for i in range(1,6) %}
+          <label style="cursor:pointer;text-transform:none;letter-spacing:0;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <input type="radio" name="rating" value="{{ i }}" {% if i==5 %}checked{% endif %} style="width:auto;accent-color:var(--amber)">
+            <span style="font-size:24px">{{ '★' * i }}</span>
+            <span style="font-size:11px;color:var(--text2)">{{ ['','Terrible','Poor','Okay','Good','Excellent'][i] }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="form-group mb-6">
+        <label>Your Review *</label>
+        <textarea name="message" required placeholder="Tell us about your experience — what went well, what we fixed, how our team treated you…" style="min-height:130px"></textarea>
+      </div>
+      <button class="btn btn-amber btn-block btn-lg" type="submit">
+        <i class="fa-solid fa-paper-plane"></i> Submit Review
+      </button>
+    </form>
+    <div style="text-align:center;margin-top:20px">
+      <a href="{{ url_for('client_dashboard') }}" style="color:var(--text2);font-size:14px;text-decoration:none">← Back to Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Invoices — Admin{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="dash-layout">
+  <aside class="dash-sidebar">
+    <div style="padding:16px 20px 12px">
+      <div class="nav-avatar" style="width:36px;height:36px;font-size:14px;margin-bottom:8px;background:linear-gradient(135deg,var(--red),#cc0033)">{{ current_user['first_name'][0] }}{{ current_user['last_name'][0] }}</div>
+      <div style="font-weight:600;font-size:13px">{{ current_user['first_name'] }}</div>
+      <div style="font-size:11px;color:var(--red)">
+        <span style="display:inline-flex;align-items:center;gap:6px;font-weight:500">
+          <i class="fa-solid fa-user-shield" style="font-size:10px"></i>
+          Administrator
+        </span>
+      </div>
+    </div>
+    <hr class="divider" style="margin:0">
+
+    <a href="{{ url_for('admin_dashboard') }}" class="dash-nav-link">
+      <span class="dash-nav-icon"><i class="fa-solid fa-chart-line"></i></span> Overview
+    </a>
+
+    <a href="{{ url_for('admin_requests') }}" class="dash-nav-link">
+      <span class="dash-nav-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span> Requests
+    </a>
+
+    <a href="{{ url_for('admin_users') }}" class="dash-nav-link">
+      <span class="dash-nav-icon"><i class="fa-solid fa-users"></i></span> Users
+    </a>
+
+    <a href="{{ url_for('admin_invoices') }}" class="dash-nav-link active">
+      <span class="dash-nav-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span> Invoices
+    </a>
+
+    <a href="{{ url_for('admin_services') }}" class="dash-nav-link">
+      <span class="dash-nav-icon"><i class="fa-solid fa-gears"></i></span> Services
+    </a>
+
+    <a href="{{ url_for('admin_messages') }}" class="dash-nav-link">
+      <span class="dash-nav-icon"><i class="fa-solid fa-envelope"></i></span> Messages
+    </a>
+
+    <a href="{{ url_for('admin_reviews') }}" class="dash-nav-link">
+      <span class="dash-nav-icon"><i class="fa-solid fa-star"></i></span> Reviews
+    </a>
+
+    <hr class="divider">
+
+    <a href="{{ url_for('logout') }}" class="dash-nav-link logout-link">
+      <span class="dash-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> Logout
+    </a>
+  </aside>
+
+  <div class="dash-main">
+    <div class="dash-header">
+      <div>
+        <div class="dash-title">
+          <i class="fa-solid fa-file-invoice-dollar"></i> Invoices
+        </div>
+        <div style="color:var(--text2);font-size:14px;margin-top:2px">
+          Total Revenue:
+            <span style="color:var(--green);font-weight:700;font-family:var(--font-m);display:inline-flex;align-items:center;gap:6px;">
+              <i class="fa-solid fa-sack-dollar"></i>
+            M{{ "%.2f"|format(invoices|selectattr('paid','eq',1)|map(attribute='amount')|sum) }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th><i class="fa-solid fa-hashtag"></i> Ticket</th>
+            <th><i class="fa-solid fa-user"></i> Client</th>
+            <th><i class="fa-solid fa-align-left"></i> Description</th>
+            <th><i class="fa-solid fa-sack-dollar"></i> Amount</th>
+            <th><i class="fa-solid fa-circle-check"></i> Status</th>
+            <th><i class="fa-solid fa-calendar"></i> Date</th>
+            <th><i class="fa-solid fa-gears"></i> Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inv in invoices %}
+          <tr>
+
+            <td data-label="Ticket">
+              <span style="font-family:var(--font-m);font-size:11px;color:var(--blue)">
+                {{ inv.ticket_no }}
+              </span>
+            </td>
+
+            <td data-label="Client" style="font-weight:500">
+              {{ inv.client_name }}
+            </td>
+
+            <td data-label="Description" style="color:var(--text2);font-size:13px">
+              {{ inv.description or '—' }}
+            </td>
+
+            <td data-label="Amount">
+              <span style="font-family:var(--font-m);font-weight:700;color:var(--amber)">
+                M{{ "%.2f"|format(inv.amount) }}
+              </span>
+            </td>
+
+            <td data-label="Status">
+              {% if inv.paid %}
+                <span class="badge badge-completed">✓ Paid</span>
+              {% else %}
+                <span class="badge badge-pending">Unpaid</span>
+              {% endif %}
+            </td>
+
+            <td data-label="Date" style="font-size:12px;color:var(--text3)">
+              {{ inv.created_at[:10] }}
+            </td>
+
+            <td data-label="Action">
+              {% if not inv.paid %}
+              <form method="post" action="{{ url_for('mark_invoice_paid', iid=inv.id) }}">
+                <button class="btn btn-success btn-sm" type="submit">
+                  Mark Paid
+                </button>
+              </form>
+              {% else %}
+              <span style="color:var(--text3);font-size:12px">—</span>
+              {% endif %}
+            </td>
+
+          </tr>
+
+          {% else %}
+          <tr>
+            <td colspan="7" style="text-align:center;color:var(--text2);padding:40px">
+              No invoices yet.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

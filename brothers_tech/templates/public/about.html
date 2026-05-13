@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}About Us — Brothers Tech & Security{% endblock %}
+{% block content %}
+<div class="about-hero">
+  <div class="section-label" style="justify-content:center">Our Story</div>
+  <h1 class="section-title" style="max-width:600px; margin:0 auto 20px">Five Brothers, <em>One Mission</em></h1>
+  <p style="color:var(--text2); max-width:580px; margin:0 auto; font-size:16px; line-height:1.8">We are five brothers from Maseru,Leribe,Mafeteng, Lesotho — all graduates in Information Technology and passionate about making quality tech services accessible to everyone in our community.</p>
+</div>
+
+<div class="section" style="max-width:1200px; margin:0 auto">
+  <!-- Mission & Vision -->
+  <div class="grid-2 mb-8">
+    <div class="stat-card" style="padding:32px">
+      <div style="font-size:32px; margin-bottom:14px">🎯</div>
+      <div style="font-family:var(--font-h);font-size:20px;font-weight:700;margin-bottom:10px">Our Mission</div>
+      <p style="color:var(--text2);line-height:1.7">To deliver fast, honest, and affordable IT solutions that empower individuals and businesses in Lesotho to thrive with technology — while building lasting relationships built on trust.</p>
+    </div>
+    <div class="stat-card" style="padding:32px">
+      <div style="font-size:32px; margin-bottom:14px">🚀</div>
+      <div style="font-family:var(--font-h);font-size:20px;font-weight:700;margin-bottom:10px">Our Vision</div>
+      <p style="color:var(--text2);line-height:1.7">To become Lesotho's most trusted IT service company — known for technical excellence, professional integrity, and our unique team of five highly skilled brother-technicians.</p>
+    </div>
+  </div>
+
+  <!-- Team -->
+  <div class="section-label">The Team</div>
+  <h2 class="section-title">Meet the <em>Brothers</em></h2>
+  <div class="team-grid" style="margin-top:32px">
+    {% for member in [
+      ('Thapelo', 'Sekolo', 'Lead Developer & Systems', '#7c3aed', ['Web Dev','Networking','Systems']),
+      ('Qolane', 'Naheng', 'CCTV & Security Specialist', '#00d4ff', ['CCTV','Security','Wiring']),
+      ('Seribe', 'Matobo', 'Hardware Repair Expert & Software developer', '#ff8c00', ['PC Repair','Phones','Diagnostics']),
+      ('Tumisang', 'Rakhomo', 'Software & Virus Specialist', '#00ff88', ['Windows','Antivirus','Data']),
+      ('Thato', 'Khoeli', 'Networking & IT Consultant', '#ff3355', ['WiFi','Routers','Consulting']),
+    ] %}
+    <div class="team-card reveal">
+      <div class="team-avatar" style="background:linear-gradient(135deg, {{ member[3] }}, #0d1117)">
+        {{ member[0][0] }}{{ member[1][0] }}
+      </div>
+      <div class="team-name">{{ member[0] }} {{ member[1] }}</div>
+      <div class="team-role">{{ member[2] }}</div>
+      <div class="team-skills">
+        {% for skill in member[4] %}
+        <span class="skill-tag">{{ skill }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Values -->
+  <div style="margin-top:80px">
+    <div class="section-label">Core Values</div>
+    <h2 class="section-title">What We <em>Stand For</em></h2>
+    <div class="grid-3" style="margin-top:32px">
+      {% for v in [
+        ('🔒','Integrity','We give honest assessments, transparent pricing, and never charge for work not done.'),
+        ('⚡','Speed','We understand your tech is critical. We move fast without cutting corners.'),
+        ('📚','Expertise','All five brothers are IT graduates with hands-on experience across every discipline.'),
+        ('🤝','Reliability','We show up, we follow up, and we stand behind every job we do.'),
+        ('💡','Innovation','We stay current with the latest technologies to provide you cutting-edge solutions.'),
+        ('❤️','Community','We\'re local. We know Maseru & Leribe. We\'re invested in our community\'s success.'),
+      ] %}
+      <div class="stat-card reveal" style="padding:24px">
+        <div style="font-size:28px;margin-bottom:12px">{{ v[0] }}</div>
+        <div style="font-family:var(--font-h);font-size:17px;font-weight:700;margin-bottom:8px">{{ v[1] }}</div>
+        <p style="color:var(--text2);font-size:13px;line-height:1.65">{{ v[2] }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

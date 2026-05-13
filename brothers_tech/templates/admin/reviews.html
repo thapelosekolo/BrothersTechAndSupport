@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Reviews — Admin{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="dash-layout">
+  <aside class="dash-sidebar">
+    <div style="padding:16px 20px 12px">
+      <div class="nav-avatar" style="width:36px;height:36px;font-size:14px;margin-bottom:8px;background:linear-gradient(135deg,var(--red),#cc0033)">{{ current_user['first_name'][0] }}{{ current_user['last_name'][0] }}</div>
+      <div style="font-weight:600;font-size:13px">{{ current_user['first_name'] }}</div>
+      <div style="font-size:10px;color:var(--red);display:inline-flex;align-items:center;gap:5px">
+        <i class="fa-solid fa-user-shield" style="font-size:10px"></i>
+        Administrator
+      </div>
+    </div>
+  <hr class="divider" style="margin:0">
+
+  <a href="{{ url_for('admin_dashboard') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-chart-line"></i></span> Overview
+  </a>
+
+  <a href="{{ url_for('admin_requests') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span> Requests
+  </a>
+
+  <a href="{{ url_for('admin_users') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-users"></i></span> Users
+  </a>
+
+  <a href="{{ url_for('admin_invoices') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span> Invoices
+  </a>
+
+  <a href="{{ url_for('admin_services') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-gears"></i></span> Services
+  </a>
+
+  <a href="{{ url_for('admin_messages') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-envelope"></i></span> Messages
+  </a>
+
+  <a href="{{ url_for('admin_reviews') }}" class="dash-nav-link active">
+    <span class="dash-nav-icon"><i class="fa-solid fa-star"></i></span> Reviews
+  </a>
+
+  <hr class="divider">
+
+  <a href="{{ url_for('logout') }}" class="dash-nav-link">
+    <span class="dash-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> Logout
+  </a>
+  </aside>
+
+  <div class="dash-main">
+      <div class="dash-header">
+    <div class="dash-title" style="display:flex;align-items:center;gap:8px">
+      <i class="fa-solid fa-star"></i>
+      <span>Client Reviews</span>
+    </div>
+  </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th><i class="fa-solid fa-user"></i> Client</th>
+            <th><i class="fa-solid fa-star"></i> Rating</th>
+            <th><i class="fa-solid fa-comment-dots"></i> Review</th>
+            <th><i class="fa-solid fa-circle-check"></i> Status</th>
+            <th><i class="fa-solid fa-calendar"></i> Date</th>
+            <th><i class="fa-solid fa-gears"></i> Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in reviews %}
+          <tr>
+
+            <td data-label="User" style="font-weight:600">
+              {{ r.first_name }} {{ r.last_name }}
+              <div style="font-size:11px;color:var(--text3)">
+                {{ r.email }}
+              </div>
+            </td>
+
+            <td data-label="Rating" style="color:var(--amber)">
+              {% for i in range(r.rating) %}★{% endfor %}
+            </td>
+
+            <td data-label="Message" style="color:var(--text2);font-size:13px;max-width:300px">
+              {{ r.message }}
+            </td>
+
+            <td data-label="Status">
+              {% if r.approved %}
+                <span class="badge badge-completed">Approved</span>
+              {% else %}
+                <span class="badge badge-pending">Pending</span>
+              {% endif %}
+            </td>
+
+            <td data-label="Date" style="font-size:12px;color:var(--text3)">
+              {{ r.created_at[:10] }}
+            </td>
+
+            <td data-label="Actions">
+              <div style="display:flex;gap:6px">
+
+                {% if not r.approved %}
+                <form method="post" action="{{ url_for('approve_review', rid=r.id) }}">
+                  <button class="btn btn-success btn-sm" type="submit">✓ Approve</button>
+                </form>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('delete_review', rid=r.id) }}">
+                  <button class="btn btn-danger btn-sm confirm-delete" type="submit">
+                    Delete
+                  </button>
+                </form>
+
+              </div>
+            </td>
+
+          </tr>
+
+          {% else %}
+          <tr>
+            <td colspan="6" style="text-align:center;color:var(--text2);padding:40px">
+              No reviews yet.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Client Reviews — Brothers Tech & Security{% endblock %}
+{% block content %}
+<div style="padding:80px 40px 40px;text-align:center;background:var(--bg2);border-bottom:1px solid var(--border)">
+  <div class="section-label" style="justify-content:center">Client Stories</div>
+  <h1 class="section-title">Real <em>Reviews</em> from Real Clients</h1>
+</div>
+<div class="section" style="max-width:1200px;margin:0 auto">
+  <div class="testimonials-grid">
+    {% for t in testimonials %}
+    <div class="testimonial-card reveal">
+      <div class="stars">{% for i in range(t.rating) %}★{% endfor %}{% for i in range(5-t.rating) %}☆{% endfor %}</div>
+      <p class="testimonial-text">{{ t.message }}</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">{{ t.first_name[0] }}{{ t.last_name[0] }}</div>
+        <div>
+          <div class="author-name">{{ t.first_name }} {{ t.last_name }}</div>
+          <div class="author-label">{{ t.created_at[:10] }}</div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--text2)">
+      <div style="font-size:40px;margin-bottom:12px">⭐</div>
+      <p>No reviews yet. Be the first!</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% if current_user and current_user['role']=='client' %}
+  <div style="text-align:center;margin-top:48px">
+    <a href="{{ url_for('leave_review') }}" class="btn btn-amber">⭐ Leave Your Review</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Job {{ req.ticket_no }} — Staff{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="dash-layout">
+  <aside class="dash-sidebar">
+    <div style="padding:20px 20px 12px">
+      <div class="nav-avatar" style="width:40px;height:40px;font-size:16px;margin-bottom:8px;background:linear-gradient(135deg,var(--amber),var(--amber2))">
+        {{ current_user['first_name'][0] }}{{ current_user['last_name'][0] }}
+      </div>
+      <div style="font-weight:600;font-size:14px">{{ current_user['first_name'] }}</div>
+      <div style="font-size:11px;color:var(--amber)">Staff / Technician</div>
+    </div>
+    <hr class="divider" style="margin:0">
+    <a href="{{ url_for('staff_dashboard') }}" class="dash-nav-link"><span class="dash-nav-icon">🏠</span> My Jobs</a>
+    {% if current_user['role'] == 'admin' %}<a href="{{ url_for('admin_dashboard') }}" class="dash-nav-link"><span class="dash-nav-icon">⚙️</span> Admin</a>{% endif %}
+    <a href="{{ url_for('logout') }}" class="dash-nav-link"><span class="dash-nav-icon">🚪</span> Logout</a>
+  </aside>
+
+  <div class="dash-main">
+    <div class="dash-header">
+      <div>
+        <div class="dash-title">Job Details</div>
+        <div style="font-family:var(--font-m);color:var(--blue);font-size:13px;margin-top:4px">{{ req.ticket_no }}</div>
+      </div>
+      <a href="{{ url_for('staff_dashboard') }}" class="btn btn-ghost">← Back</a>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <!-- Job Info -->
+        <div class="table-card" style="margin-bottom:20px">
+          <div class="table-card-header"><span class="table-card-title">Job Information</span></div>
+          <div style="padding:20px">
+            {% for label, value in [
+              ('Service', req.service_name),
+              ('Device', req.device_type or '—'),
+              ('Client', req.client_name),
+              ('Email', req.client_email),
+              ('Phone', req.client_phone or '—'),
+              ('Urgency', req.urgency),
+              ('Submitted', req.created_at[:16]),
+            ] %}
+            <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)">
+              <span style="color:var(--text2);font-size:13px">{{ label }}</span>
+              <span style="font-size:13px;font-weight:500;text-align:right">{{ value }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Issue Description -->
+        <div class="table-card" style="margin-bottom:20px">
+          <div class="table-card-header"><span class="table-card-title">Issue Description</span></div>
+          <div style="padding:20px;color:var(--text2);font-size:14px;line-height:1.7">{{ req.issue_description }}</div>
+        </div>
+
+        <!-- Update Status -->
+        <div class="form-card" style="margin-bottom:20px">
+          <div style="font-family:var(--font-h);font-weight:700;font-size:16px;margin-bottom:16px">Update Job Status</div>
+          <form method="post">
+            <input type="hidden" name="action" value="update_status">
+            <div class="form-group" style="margin-bottom:12px">
+              <label>New Status</label>
+              <select name="status">
+                {% for s in ['Pending','In Progress','Completed','Cancelled'] %}
+                <option value="{{ s }}" {% if req.status==s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button class="btn btn-primary" type="submit">Update Status</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div>
+        <div class="table-card">
+          <div class="table-card-header"><span class="table-card-title">Job Notes & Updates</span></div>
+          <div style="padding:20px">
+            <form method="post" style="margin-bottom:24px">
+              <input type="hidden" name="action" value="add_note">
+              <div class="form-group" style="margin-bottom:12px">
+                <label>Add a Note</label>
+                <textarea name="note" placeholder="e.g. Replaced HDD with SSD, formatted and installed Windows 11…" style="min-height:90px"></textarea>
+              </div>
+              <button class="btn btn-success btn-sm" type="submit">+ Add Note</button>
+            </form>
+            <hr class="divider">
+            {% if notes %}
+            <div class="timeline">
+              {% for n in notes %}
+              <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <div style="display:flex;justify-content:space-between">
+                    <div class="timeline-author">{{ n.author }}</div>
+                    <div class="timeline-time">{{ n.created_at[:16] }}</div>
+                  </div>
+                  <div class="timeline-note">{{ n.note }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align:center;color:var(--text2);padding:30px;font-size:14px">No notes yet. Add your first update above.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

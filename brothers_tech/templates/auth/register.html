@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Register — Brothers Tech & Security{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="auth-page" style="padding:100px 20px 40px">
+  <div class="auth-card" style="max-width:540px">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🔧</div>
+      <div>
+        <div style="font-family:var(--font-h);font-size:18px;font-weight:700">Brothers Tech</div>
+        <div style="font-size:11px;color:var(--blue);letter-spacing:0.1em">& SECURITY</div>
+      </div>
+    </div>
+    <h1 class="auth-title">Create Account</h1>
+    <p class="auth-sub">Register to request services and track your repairs</p>
+
+    <form method="post">
+      <div class="form-grid" style="margin-bottom:16px">
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-user"></i> First Name *</label>
+          <input type="text" name="first_name" required placeholder="Thabo">
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-user"></i> Last Name *</label>
+          <input type="text" name="last_name" required placeholder="Mokoena">
+        </div>
+
+        <div class="form-group col-span-2">
+          <label><i class="fa-solid fa-envelope"></i> Email Address *</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon"><i class="fa-solid fa-envelope"></i></span>
+            <input type="email" name="email" required placeholder="your@email.com">
+          </div>
+        </div>
+
+        <div class="form-group col-span-2">
+          <label><i class="fa-solid fa-phone"></i> Phone Number</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon"><i class="fa-solid fa-phone"></i></span>
+            <input type="tel" name="phone" placeholder="+266 58 527 094">
+          </div>
+        </div>
+
+        <div class="form-group col-span-2">
+          <label><i class="fa-solid fa-lock"></i> Password *</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon"><i class="fa-solid fa-lock"></i></span>
+            <input type="password" name="password" id="password" required placeholder="Min 8 characters" minlength="6">
+          </div>
+
+          <div style="height:4px;background:var(--bg3);border-radius:2px;margin-top:8px;overflow:hidden">
+            <div id="strength-bar" style="height:100%;width:0;border-radius:2px;transition:all 0.3s"></div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;margin-top:4px">
+            <span id="strength-text" style="font-size:11px;color:var(--text2)"></span>
+          </div>
+        </div>
+
+        <div class="form-group col-span-2">
+          <label><i class="fa-solid fa-lock"></i> Confirm Password *</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon"><i class="fa-solid fa-lock"></i></span>
+            <input type="password" name="confirm_password" required placeholder="Repeat password">
+          </div>
+        </div>
+
+      </div>
+
+      <button class="btn btn-primary btn-block btn-lg" type="submit">
+        <i class="fa-solid fa-user-plus"></i> Create Account
+      </button>
+    </form>
+
+    <div style="text-align:center;margin-top:24px;font-size:14px;color:var(--text2)">
+      Already have an account? <a href="{{ url_for('login') }}" style="color:var(--blue);font-weight:600">Sign in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
